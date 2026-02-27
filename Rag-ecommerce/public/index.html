@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot Leclerc</title>
+
+  <!-- Shorticon / Favicon -->
+  <link rel="icon" type="image/png" href="/img/Logo_E.Leclerc_Sans_le_texte.svg.png" />
+
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(to right, #e3f2fd, #ffffff);
+      min-height: 100vh;
+    }
+
+
+    .chat-container {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      max-height: 500px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      background-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+
+    .message {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+
+    .user-message {
+      background-color: #e1f5fe;
+      margin-left: 20%;
+    }
+
+
+    .bot-message {
+      background-color: #f5f5f5;
+      margin-right: 20%;
+    }
+
+    .input-container {
+      display: flex;
+      gap: 10px;
+    }
+
+
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+ 
+    button {
+      padding: 10px 20px;
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0b7dda;
+    }
+
+
+    .logo {
+      max-width: 150px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo de l’enseigne -->
+  <img src="/img/2560px-E.Leclerc_logo.svg.png" alt="Leclerc" class="logo" />
+  
+  <!-- Titre de la page -->
+  <h1>Chatbot Leclerc - Eau et Boissons</h1>
+  
+  <!-- Zone de discussion -->
+  <div class="chat-container" id="chat-container">
+    <div class="message bot-message">
+      Bonjour ! Je suis l'assistant de Leclerc spécialisé dans les boissons. Comment puis-je vous aider aujourd'hui ?
+    </div>
+  </div>
+  
+  <!-- Champ texte et bouton -->
+  <div class="input-container">
+    <input type="text" id="user-input" placeholder="Posez votre question..." />
+    <button id="send-button">Envoyer</button>
+  </div>
+
+  <script>
+    // Récupération des éléments DOM
+    const chatContainer = document.getElementById('chat-container');
+    const userInput = document.getElementById('user-input');
+    const sendButton = document.getElementById('send-button');
+
+    // Ajout d’un message dans la zone de chat
+    function addMessage(text, isUser) {
+      const messageDiv = document.createElement('div');
+      messageDiv.classList.add('message');
+      messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+      messageDiv.textContent = text;
+      chatContainer.appendChild(messageDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Envoi de la question à l’API
+    async function sendQuestion() {
+      const question = userInput.value.trim();
+      if (!question) return;
+
+      // Affiche la question de l’utilisateur
+      addMessage(question, true);
+      userInput.value = '';
+
+      // Affiche un message temporaire pendant le chargement
+      const loadingDiv = document.createElement('div');
+      loadingDiv.classList.add('message', 'bot-message');
+      loadingDiv.textContent = 'Recherche en cours...';
+      chatContainer.appendChild(loadingDiv);
+
+      try {
+        // Appel à l’API (backend)
+        const response = await fetch('/api/question', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ question })
+        });
+
+        const data = await response.json();
+
+        // Retire le message de chargement
+        chatContainer.removeChild(loadingDiv);
+
+        // Affiche la réponse ou un message d'erreur
+        if (data.error) {
+          addMessage('Désolé, une erreur est survenue. Veuillez réessayer.', false);
+        } else {
+          addMessage(data.answer, false);
+        }
+
+      } catch (error) {
+        // En cas de bug réseau
+        chatContainer.removeChild(loadingDiv);
+        addMessage('Désolé, une erreur est survenue. Veuillez réessayer.', false);
+      }
+    }
+
+    // Envoi avec le bouton
+    sendButton.addEventListener('click', sendQuestion);
+
+    // Envoi avec la touche Entrée
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendQuestion();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "rag-ecommerce",
+  "type": "module",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@huggingface/inference": "^3.7.1",
+    "@langchain/community": "^0.0.37",
+    "@langchain/core": "^0.3.44",
+    "@langchain/mongodb": "^0.1.0",
+    "@langchain/openai": "^0.5.5",
+    "csvtojson": "^2.0.10",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "groq-sdk": "^0.19.0",
+    "langchain": "^0.3.21",
+    "mongodb": "^6.15.0",
+    "mongoose": "^8.13.2",
+    "punycode": "^2.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
